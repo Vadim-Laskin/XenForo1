@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<template_modifications>
+  <modification type="public" template="account_visitor_menu" modification_key="MadonaGuilds_account_visitor_menu" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<!--[XF:account_links:bottom]-->]]></find>
+    <replace><![CDATA[<xf:if is="$xf.visitor.Guild">
+	<li><a href="{{ link('account/guilds') }}" class="menu-linkRow">Моя семья</a></li>
+</xf:if>
+$0]]></replace>
+  </modification>
+  <modification type="public" template="account_wrapper" modification_key="MadonaGuilds_account_wrapper" description="account settings wrapper" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<h3 class="block-minorHeader">{{ phrase('settings') }}</h3>]]></find>
+    <replace><![CDATA[<xf:if is="$xf.visitor.Guild">
+	<h3 class="block-minorHeader">
+		Моя семья
+	</h3>
+	<div class="block-body">
+		<xf:if is="$xf.visitor.user_id == $xf.visitor.Guild.Owner.user_id">
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_info' ? 'is-selected' : '' }}" href="{{ link('account/guilds/info') }}">
+				Информация о семье
+			</a>
+			<a class="blockLink {{ $pageSelected == 'guilds_settings' ? 'is-selected' : '' }}" href="{{ link('account/guilds/settings') }}">
+				Настройки семьи
+			</a>
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_list' ? 'is-selected' : '' }}" href="{{ link('account/guilds/list&type=requests') }}">
+				Список заявок
+			</a>
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_list_all' ? 'is-selected' : '' }}" href="{{ link('account/guilds/list&type=members') }}">
+				Список участников
+			</a>
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_history' ? 'is-selected' : '' }}" href="{{ link('account/guilds/history') }}">
+				История действий
+			</a>
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_delete' ? 'is-selected' : '' }}" href="{{ link('account/guilds/delete') }}">
+				Удалить семью
+			</a>
+		<xf:else />
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_info' ? 'is-selected' : '' }}" href="{{ link('account/guilds/info') }}">
+				Информация о семье
+			</a>
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_list_all' ? 'is-selected' : '' }}" href="{{ link('account/guilds/list&type=members') }}">
+				Список участников
+			</a>
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_history' ? 'is-selected' : '' }}" href="{{ link('account/guilds/history') }}">
+				История действий
+			</a>
+			<a class="blockLink {{ $pageSelected == 'guilds_settings_leave' ? 'is-selected' : '' }}" href="{{ link('account/guilds/leave') }}">
+				Покинуть семью
+			</a>
+		</xf:if>
+	</div>
+</xf:if>
+$0]]></replace>
+  </modification>
+  <modification type="public" template="member_list_macros" modification_key="MadonaGuilds_member_list_macros" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="$user" rich="true" notooltip="true" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$user}" />]]></replace>
+  </modification>
+  <modification type="public" template="member_notable" modification_key="MadonaGuilds_member_notable" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="$data.user" rich="true" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$data.user}" />]]></replace>
+  </modification>
+  <modification type="public" template="member_tooltip" modification_key="MadonaGuilds_member_tooltip" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="$user" rich="true" notooltip="true" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$user}" />]]></replace>
+  </modification>
+  <modification type="public" template="member_view" modification_key="MadonaGuilds_member_view" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="{$user}" rich="true" href="" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$user}" />]]></replace>
+  </modification>
+  <modification type="public" template="message_macros" modification_key="MadonaGuilds_message_macros" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="$user" rich="true" defaultname="{$fallbackName}" itemprop="{{ $includeMicrodata ? 'name' : '' }}" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$user}" />]]></replace>
+  </modification>
+  <modification type="public" template="node_list_forum" modification_key="MadonaGuilds_node_list_forum" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="{$extras.LastPostUser}" defaultname="{$extras.last_post_username}" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$extras.LastPostUser}" />]]></replace>
+  </modification>
+  <modification type="public" template="profile_post_macros" modification_key="MadonaGuilds_profile_post_macros" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[arg-showTargetUser="{$showTargetUser}" /></h4>]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$profilePost.User}" />]]></replace>
+  </modification>
+  <modification type="public" template="profile_post_macros" modification_key="MadonaGuilds_profile_post_macros2" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="$comment.User" rich="true" defaultname="{$comment.username}" class="comment-user" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$comment.User}" />]]></replace>
+  </modification>
+  <modification type="public" template="thread_list_macros" modification_key="MadonaGuilds_thread_list_macros" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="$thread.User" defaultname="{$thread.username}" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$thread.User}" />]]></replace>
+  </modification>
+  <modification type="public" template="thread_list_macros" modification_key="MadonaGuilds_thread_list_macros2" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="{$thread.LastPoster}" defaultname="{$thread.last_post_username}" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$thread.LastPoster}" />]]></replace>
+  </modification>
+  <modification type="public" template="widget_members_online" modification_key="MadonaGuilds_widget_members_online" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:username user="$user" rich="true" />]]></find>
+    <replace><![CDATA[$0
+<xf:macro template="madona_guilds_view_macros" name="madona_guilds_view" arg-user="{$user}" />]]></replace>
+  </modification>
+</template_modifications>

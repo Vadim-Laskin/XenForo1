@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<admin_navigation>
+  <admin_navigation_entry navigation_id="MadonaGuilds_create" parent_navigation_id="MadonaGuilds_main" display_order="100" link="madona-guilds/create" admin_permission_id="user" debug_only="0" development_only="0" hide_no_children="0"/>
+  <admin_navigation_entry navigation_id="MadonaGuilds_main" parent_navigation_id="communication" display_order="4000" admin_permission_id="user" debug_only="0" development_only="0" hide_no_children="1"/>
+</admin_navigation>

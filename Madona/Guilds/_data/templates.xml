@@ -1,0 +1,669 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+  <template type="admin" title="madona_guilds_admin_create" version_id="1003020" version_string="1.3.2"><![CDATA[<xf:title>Создать семью</xf:title>
+
+<xf:form action="{{ link('madona-guilds/create/save') }}" class="block" ajax="true" data-force-flash-message="on">
+	<div class="block-container">
+		<div class="block-body">
+			<xf:textboxrow label="Название" name="title" explain="Название должно содержать до 60 символов. Оно должно быть уникальным и может содержать цифры" />
+			<xf:textboxrow label="Тег" name="tag" explain="Тег должен содержать от 1 до 4 символов. Он должен быть уникальным и может содержать цифры"/>
+			
+			<xf:textboxrow name="owner-nickname" ac="single" autocomplete="username" maxlength="{{ max_length($xf.visitor, 'username') }}">
+				<xf:label>Владелец семьи</xf:label>
+				<xf:explain>Введите никнейм владельца семьи</xf:explain>
+			</xf:textboxrow>
+			
+			<xf:textarearow name="description" column="about_"
+				autosize="true"
+				label="Описание" explain="Необязательное поле"/>
+			
+			<xf:textboxrow label="Иконка" name="guild_icon" explain="Необязательное поле. Пример ссылки: https://example.com/my_icon.png" />
+		
+			<xf:uploadrow label="Аватарка семьи" name="upload-avatar" accept=".jpeg,.jpg,.jpe,.png,.webp" />
+			<xf:uploadrow label="Баннер семьи" name="upload-banner" accept=".jpeg,.jpg,.jpe,.png,.webp" />
+		</div>
+		<xf:submitrow icon="save" sticky="true" rowtype="simple" />
+	</div>
+</xf:form>]]></template>
+  <template type="public" title="alert_user_guilds_member_leave" version_id="1003020" version_string="1.3.2"><![CDATA[{{ username_link($user, false, {'defaultname': $alert.username}) }} покинул вашу семью.]]></template>
+  <template type="public" title="alert_user_guilds_request" version_id="1002000" version_string="1.2.0"><![CDATA[{{ username_link($user, false, {'defaultname': $alert.username}) }} подал заявку в вашу семью.
+Проверьте <a href="{{ link('account/guilds/list') }}" class="fauxBlockLink-blockLink">список заявок</a> чтобы принять нового участника.]]></template>
+  <template type="public" title="alert_user_guilds_request_accept" version_id="1005000" version_string="1.5.0"><![CDATA[Вас приняли в семью {{ $extra.guild_name|raw }}! Теперь у вас в профиле есть красивый тег семьи.]]></template>
+  <template type="public" title="alert_user_guilds_request_cancel" version_id="1005000" version_string="1.5.0"><![CDATA[Заявка в семью {{ $extra.guild_name|raw }} была отклонена]]></template>
+  <template type="public" title="madona_guilds_popup" version_id="1000010" version_string="1.0.1"><![CDATA[<div class="guilds-container">
+	<div class="guilds-card-container">
+		<div class="guilds-card-header" style="{{$Guild.banner == '' ? 'height: 57px;' : ''}}">
+			<xf:if is="$Guild.banner != ''">
+				<img draggable="false" alt="" src="{$Guild.getBannerUrl()}" class="guilds-banner-image">
+			</xf:if>
+			<xf:if is="$is_limit_requests">
+				<div class="guilds-chiplet-wrapper" style="margin-right: 12px; position: absolute; {{$Guild.banner != '' ? 'margin-bottom: 22%;' : ''}}">
+					<div class="guilds-chiplet-info-banner">
+						<span style="gap: 6px;">
+							<xf:if is="$Guild.guild_icon != ''">
+								<img
+								  alt=""
+								  src="/data/madona/guilds/icons/cross.png"
+								  width="10"
+								  height="10"
+								/>
+							</xf:if>
+							<span class="p-navgroup-linkText noselect">Лимит</span>
+						</span>
+					</div>
+				</div>
+			</xf:if>
+		</div>
+		<div class="guilds-card-content">
+			<div class="guilds-card-content-title">
+				<div class="guilds-card-content-ava-badge">
+					<svg width="70" height="70" class="guilds-icon-mask" viewBox="0 0 70 70">
+						<foreignObject x="0" y="0" width="70" height="70" overflow="visible" mask="url(#svg-mask-guild-icon)">
+							<xf:if is="$Guild.avatar != ''">
+								<img draggable="false" alt="" src="{$Guild.getAvatarUrl()}" class="guilds-banner-image">
+							<xf:else />
+								<span class="guilds-letter-avatar noselect">
+									{$oneletter}
+								</span> 
+							</xf:if>
+						</foreignObject>
+					</svg>
+					<div class="guilds-chiplet-wrapper">
+						<div class="guilds-chiplet">
+							<span>
+								<xf:if is="$Guild.guild_icon != ''">
+									<img
+									  alt=""
+									  src="{$Guild.guild_icon}"
+									  width="12"
+									  height="12"
+									/>
+								</xf:if>
+								<span class="p-navgroup-linkText noselect">{$Guild.tag}</span>
+							</span>
+						</div>
+					</div>
+				</div>
+				<div class="guilds-line-title">
+					<span aria-label="{$Guild.title}" class="guilds-name-text">
+						{$Guild.title}
+					</span>
+				</div>
+				<div class="guilds-line-creator">
+					<div class="guilds-textSecondary">Лидер семьи</div>
+					<div class="guilds-textSecondary">·</div>
+					<div class="guilds-textSecondary">
+						<xf:username user="{$Guild.Owner}" rich="true" />
+					</div>
+				</div>
+			</div>
+			<xf:if is="$Guild.description != ''">
+				<div class="guilds-card-content-description">
+					<div
+					  class="guilds-line-clamp guilds-textSecondary"
+					  style="-webkit-line-clamp: 4"
+					>
+						{$Guild.description}
+					</div>
+				</div>
+			</xf:if>
+		</div>
+		<div class="guilds-footer">
+			<div class="guilds-footer-info">
+				<div class="guilds-footer-members">
+					<div class="guilds-line-creator">
+						<div class="guilds-textSecondary">Состав семьи</div>
+						<div class="guilds-textSecondary">·</div>
+						<div class="guilds-textSecondary">
+							{$Guild.members_count} чел.
+						</div>
+					</div>
+				</div>
+				{{$Guild.members_count >= $max_members_count ? '<div class="guilds-textSecondary">Лимит по участникам</div>' : '' }}
+				{{$is_limit_requests ? '<div class="guilds-textSecondary">Лимит по запросам в семью</div>' : '' }}
+			</div>
+		</div>
+	</div>
+	<xf:if is="$is_limit_requests">
+		
+	<xf:elseif is="$is_send_request" />
+		<div class="guilds-button-container">
+			<xf:button
+			  class="button guilds-button guilds-button-primary"
+			>
+				Заявка на рассмотрении
+			</xf:button>
+		</div>
+	<xf:elseif is="$xf.visitor.Guild.guild_id == $Guild.guild_id" />
+		<div class="guilds-button-container">
+			<xf:button
+			  href="{{ link('guilds/info', $xf.visitor, {'guildId': $Guild.guild_id}) }}"
+			  class="button guilds-button guilds-button-primary"
+			>
+				Смотреть информацию
+			</xf:button>
+		</div>
+	<xf:elseif is="$xf.visitor.Guild.guild_id != 0" />
+		<div class="guilds-button-container">
+			<xf:button
+			  class="button guilds-button guilds-button-primary"
+			>
+				Вы уже в семье
+			</xf:button>
+		</div>
+	<xf:elseif is="$xf.visitor.user_id AND !$xf.visitor.Guild AND $Guild.members_count < $max_members_count" />
+		<div class="guilds-button-container">
+			<xf:button
+			  href="{{ link('guilds/send', $xf.visitor, {'guildId': $Guild.guild_id}) }}"
+			  class="button guilds-button guilds-button-primary" overlay="true" data-xf-click="overlay"
+			>
+				Подать заявку
+			</xf:button>
+		</div>
+	</xf:if>
+</div>]]></template>
+  <template type="public" title="madona_guilds_settings" version_id="1003020" version_string="1.3.2"><![CDATA[<xf:title>Настройки семьи</xf:title>
+
+<xf:wrap template="account_wrapper"/>
+
+<div style="position: relative;">
+
+	<xf:form action="{{ link('account/guilds/settings/save') }}" class="block" ajax="true" data-force-flash-message="on">
+		<div class="block-container">
+			<div class="block-body">
+				
+				<xf:textboxrow label="Название" name="title" value="{$xf.visitor.Guild.title}" explain="Название должно содержать до 60 символов. Оно должно быть уникальным и может содержать цифры." />
+				<xf:textboxrow label="Тег" name="tag" value="{$xf.visitor.Guild.tag}" explain="Тег должен содержать от 1 до 4 символов на английском языке. Он должен быть уникальным и может содержать цифры."/>
+
+				<xf:textarearow name="description" value="{$xf.visitor.Guild.description}" column="about_"
+					autosize="true"
+					label="Описание" explain="Необязательное поле."/>
+
+				<xf:textboxrow label="Иконка" name="guild_icon" explain="Необязательное поле. Пример ссылки: https://example.com/my_icon.png" />
+
+				<xf:if is="$xf.visitor.Guild.avatar">
+					<xf:formrow label="Текущий аватар">
+						<div
+						  class="avatar avatar--m"
+						  data-toggle-class=""
+						  data-hide-empty="true"
+						  style="background-image: url({$xf.visitor.Guild.getAvatarUrl()});background-position-y: 50%;background-size: 96px;margin-bottom: 10px;">
+						</div><br />
+						<xf:button href="{{ link('account/guilds/settings/delete-image', '', {'type': 'avatar'}) }}" class="button--link">Удалить аватар</xf:button>
+					</xf:formrow>
+				</xf:if>
+				<xf:uploadrow label="Загрузите аватар семьи" name="upload-avatar" accept=".jpeg,.jpg,.jpe,.png,.webp" />
+
+				<xf:if is="$xf.visitor.Guild.banner">
+					<xf:formrow label="Текущий баннер">
+						<div
+						  class="memberProfileBanner memberProfileBanner--small memberProfileBanner-u1-l fauxBlockLink"
+						  data-toggle-class=""
+						  data-hide-empty="true"
+						  style="background-image: url({$xf.visitor.Guild.getBannerUrl()});background-position-y: 50%;">
+						</div>
+						<xf:button href="{{ link('account/guilds/settings/delete-image', '', {'type': 'banner'}) }}" class="button--link">Удалить баннер</xf:button>
+					</xf:formrow>
+				</xf:if>
+				<xf:uploadrow label="Загрузите баннер семьи" name="upload-banner" accept=".jpeg,.jpg,.jpe,.png,.webp" />
+			</div>
+			<xf:submitrow icon="save" sticky="true"/>
+		</div>
+	</xf:form>
+</div>]]></template>
+  <template type="public" title="madona_guilds_settings_leave" version_id="1003020" version_string="1.3.2"><![CDATA[<xf:title>Покинуть семью</xf:title>
+
+<xf:wrap template="account_wrapper"/>
+
+<div class="block">
+	<div class="block-container">
+		<div class="block-body">
+			<h2 class="block-formSectionHeader" style="border-top: 0 !important">
+				Вы уверены что хотите покинуть семью?
+			</h2>
+			
+			<xf:submitrow href="{{ link('account/guilds/leave/confirm') }}" icon="save" sticky="true"/>
+		</div>
+	</div>
+</div>]]></template>
+  <template type="public" title="madona_guilds_settings_list" version_id="1005000" version_string="1.5.0"><![CDATA[<xf:title>
+    <xf:if is="$type == 'members'">
+        Список участников
+    <xf:else/>
+        Список заявок
+    </xf:if>
+</xf:title>
+
+<xf:wrap template="account_wrapper" />
+
+<div class="block">
+	<div class="block-container">
+		<xf:form action="{{ link('account/guilds/list', null, {'type': $type}) }}">
+			<h4 class="menu-header">Фильтровать список:</h4>
+			<div class="menu-row">
+				<label for="ctrl_started_by">
+					<xf:if is="$type == 'members'">Никнейм участника:<xf:else/>Никнейм заявки:</xf:if>
+				</label>
+				<div class="u-inputSpacer">
+					<xf:textbox name="starter" value="{$starter}" ac="single" maxlength="{{ max_length($xf.visitor, 'username') }}" />
+				</div>
+			</div>
+			
+			<xf:comment>
+				<div class="menu-footer"style="border-top: 0 !important;"></div>
+			</xf:comment>
+
+			<div class="menu-footer">
+				<span class="menu-footer-controls">
+					<xf:button type="submit" class="button--primary">{{ phrase('filter') }}</xf:button>
+				</span>
+			</div>
+		</xf:form>
+	</div>
+</div>
+
+<xf:if is="$items is not empty">
+	<div class="blocks blocks--separated">
+		<xf:foreach loop="$items" value="$item">
+			<xf:macro
+				template="madona_guilds_view_macros"
+				name="madona_guilds_list_item"
+				arg-user="{{ $type == 'members' ? $item : $item.User }}"
+				arg-type="{$type}" />
+		</xf:foreach>
+
+		<xf:pagenav
+			page="{$page}"
+			perpage="{$perPage}"
+			total="{$total}"
+			link="account/guilds/list"
+			data-type="{$type}" />
+	</div>
+<xf:else/>
+	<div class="block">
+		<div class="block-container">
+			<div class="block-body">
+				<div class="block-row">
+					<xf:if is="$starter">
+						<xf:if is="$type == 'members'">
+							По этому фильтру не найдено ни одного участника.
+						<xf:else/>
+							По этому фильтру не найдено ни одной заявки.
+						</xf:if>
+					<xf:else/>
+						<xf:if is="$type == 'members'">
+							Пока-что, тут нет ни одного участника.
+						<xf:else/>
+							Пока-что, тут нет ни одной заявки.
+						</xf:if>
+					</xf:if>
+				</div>
+			</div>
+		</div>
+	</div>
+</xf:if>]]></template>
+  <template type="public" title="madona_guilds_view.less" version_id="1004000" version_string="1.4.0"><![CDATA[.guilds-container-inner {
+	
+	&:hover
+	{
+		text-decoration: none !important;
+		background: xf-intensify(@xf-contentBg, 30%);
+	}
+	
+	line-height: 12px !important;
+	display: inline-block;
+	padding: 0 4px;
+	background: @xf-contentBg;
+	border-radius: 7px;
+    vertical-align: middle;
+	transition: background .1s ease-in-out;
+	border: solid 1px #393939;
+}
+
+.guildsMenu .menu-arrow {
+	display: none;
+}
+
+.guildsMenu {
+	border-radius: 12px !important;
+}
+
+.guilds-container {
+	display: flex;
+    flex-direction: column;
+    pointer-events: all;
+    border-radius: 12px;
+    background: #161616;
+    overflow: hidden;
+    width: 256px;
+}
+
+.guilds-text-container {
+	display: flex;
+    align-items: center;
+	justify-content: center
+    gap: 4px;
+	color: @xf-textColor;
+	line-height: 12px !important;
+	font-size: 1rem;
+    font-weight: 400;
+	text-decoration: none;
+	vertical-align: middle;
+	margin-top: 3px;
+	margin-bottom: 3px;
+}
+
+.guilds-card-container {
+	border-radius: 0;
+    height: auto;
+    border: 0;
+	background: #161616;
+}
+
+.guilds-card-header {
+	display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    height: 100px;
+    width: 100%;
+}
+
+.guilds-card-content {
+	padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.guilds-card-content-title {
+	flex: 0 0 auto;
+	color: #eff0f2;
+}
+
+.guilds-card-content-ava-badge {
+	position: relative;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.guilds-icon-mask {
+	position: absolute;
+    width: 70px;
+    height: 70px;
+    top: -51px;
+	border-radius: 14px;
+	background: #202020;
+}
+
+.guilds-banner-image {
+	width: 100%;
+    height: 100%;
+    -o-object-fit: cover;
+    object-fit: cover;
+}
+
+.guilds-chiplet-wrapper {
+	display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.guilds-chiplet {
+	
+	&:hover
+	{
+		border-color: #909090;
+	}
+	
+	display: flex;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+    border: solid 1px #393939;
+    border-radius: 4px;
+    padding: 2px 6px;
+    transition: border-color .2s ease-in-out;
+}
+
+.guilds-chiplet-info-banner {
+	
+	&:hover
+	{
+		border-color: #909090;
+	}
+	
+	display: flex;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+    border: solid 1px #393939;
+    border-radius: 12px;
+    padding: 2px 6px;
+    transition: border-color 0.2s ease-in-out;
+    background-color: #202020;
+}
+
+.guilds-line-title {
+	color: #eff0f2;
+}
+
+.guilds-name-text {
+	white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+.guilds-line-creator {
+	display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.guilds-textSecondary {
+	color: #b4b6b9;
+	font-size: 12px;
+    line-height: 1.3333333333333333;
+    font-weight: 400;
+}
+
+.guilds-card-content-description {
+	flex: 1 1 auto;
+}
+
+.guilds-line-clamp {
+	display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+	max-height: 64px;
+}
+
+.guilds-footer {
+	display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-top: 1px solid #242526;
+}
+
+.guilds-footer-info {
+	display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.guilds-footer-members {
+	display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.guilds-button-container {
+	padding: 12px;
+    padding-top: 0;
+	display: flex;
+	gap: 20px;
+}
+
+.guilds-button {
+	position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    background: none;
+    border: none;
+    border-radius: 3px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16px;
+    padding: 2px 16px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+}
+
+.guilds-button-primary {
+    color: white;
+    transition: background-color .25s;
+	width: 100%;
+	height: 32px;
+	background: #202020;
+    border: 1px solid #3f3f3f;
+	text-transform: initial;
+}
+
+.guilds-letter-avatar {
+	width: 70px;
+	height: 70px;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+	font-size: 44px;
+	font-family: 'Arial', sans-serif;
+    font-weight: normal;
+    text-align: center;
+	line-height: 1;
+	text-transform: uppercase;
+}
+
+.noselect {
+	-moz-user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    -o-user-select: none;
+    user-select: none;
+}]]></template>
+  <template type="public" title="madona_guilds_view_macros" version_id="1005000" version_string="1.5.0"><![CDATA[<xf:macro name="madona_guilds_view" arg-user="!">
+	<xf:if is="$user.madona_guild_id != 0">
+		<xf:css src="madona_guilds_view.less" />
+		
+		<a
+		  class="guilds-container-inner"
+		  data-xf-click="menu"
+		  data-menu-pos-ref="< .p-navgroup"
+		  aria-expanded="false"
+		  aria-haspopup="true"
+		>
+			<span class="guilds-text-container">
+				<xf:if is="$user.Guild.guild_icon != ''">
+					<img
+					  src="{$user.Guild.guild_icon}"
+					  width="12"
+					  height="12"
+					/>
+				</xf:if>
+				<span class="p-navgroup-linkText">{$user.Guild.tag}</span>
+			</span>
+		</a>
+		
+		<div
+		  class="menu menu--structural menu2 guildsMenu"
+		  data-menu="menu"
+		  aria-hidden="true"
+		  data-href="{{ link('guilds/popup', $user, {'guildId': $user.Guild.guild_id}) }}"
+		  data-nocache="true"
+		  data-load-target=".js-convMenuBody"
+		>
+			<div class="guilds-container js-convMenuBody">
+				<div class="guilds-card-container">
+					<div class="guilds-card-header" style="{{$Guild.banner == '' ? 'height: 57px;' : ''}}">
+					</div>
+					<div class="guilds-card-content" style='margin-bottom: 13px;'>
+						<div class="guilds-card-content-title">
+							<div class="guilds-card-content-ava-badge">
+								<svg width="70" height="70" class="guilds-icon-mask" viewBox="0 0 70 70">
+									<foreignObject x="0" y="0" width="70" height="70" overflow="visible" mask="url(#svg-mask-guild-icon)">
+									</foreignObject>
+								</svg>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</xf:if>
+</xf:macro>
+
+<xf:macro name="madona_guilds_list_item" arg-user="!" arg-type="requests">
+	<div class="block">
+		<div class="block-container">
+			<div class="contentRow" style="justify-content: center; align-items: center; min-height: 40px;">
+				<div class="contentRow-figure" style="padding-left: 10px;">
+					<xf:avatar user="$user" size="xxs" defaultname="{$user.username}" />
+				</div>
+
+				<div class="contentRow-main contentRow-main--close">
+					<xf:username user="{$user}" rich="true" />
+
+					<xf:if is="$type == 'members'">
+						<xf:if is="$user.user_id == $user.Guild.Owner.user_id">
+							создатель семьи
+						<xf:else />
+							участник семьи
+						</xf:if>
+					<xf:else />
+						подал заявку в семью
+					</xf:if>
+				</div>
+
+				<div class="block-footer" style="border-top: 0 !important; background: none;">
+					<ul class="listInline u-alignCenter">
+						<xf:if is="$type == 'requests'">
+							<li>
+								<xf:button href="{{ link('account/guilds/action', $user, {'userId': $user.user_id, 'type': 'accept'}) }}" fa="fa-user-check">
+									Принять
+								</xf:button>
+							</li>
+							<li>
+								<xf:button href="{{ link('account/guilds/action', $user, {'userId': $user.user_id, 'type': 'cancel'}) }}">
+									Отклонить
+								</xf:button>
+							</li>
+						<xf:else />
+							<xf:if is="$xf.visitor.user_id == $xf.visitor.Guild.user_id">
+								<xf:if is="$user.user_id == $user.Guild.Owner.user_id">
+									<li>
+										<xf:button href="{{ link('account/guilds/settings') }}">
+											Настройки
+										</xf:button>
+									</li>
+								<xf:else />
+									<li>
+										<xf:button href="{{ link('account/guilds/remove', $user, {'userId': $user.user_id}) }}">
+											Удалить
+										</xf:button>
+									</li>
+								</xf:if>
+							</xf:if>
+						</xf:if>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</xf:macro>]]></template>
+</templates>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<phrases>
+  <phrase title="admin_navigation.MadonaGuilds_create" version_id="1000010" version_string="1.0.1"><![CDATA[Создать семью]]></phrase>
+  <phrase title="admin_navigation.MadonaGuilds_main" version_id="1000010" version_string="1.0.1"><![CDATA[Madona Guilds]]></phrase>
+  <phrase title="cron_entry.madonaCleanupGuildRequest" version_id="1002000" version_string="1.2.0"><![CDATA[Семьи: Очистка истекших запросов в семьи]]></phrase>
+</phrases>
